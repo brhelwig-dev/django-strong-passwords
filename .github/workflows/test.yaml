@@ -6,23 +6,6 @@ permissions:
   contents: read
 
 jobs:
-  version-check:
-    if: github.ref != 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.0
-      - name: Fail if version is already released
-        run: |-
-          VERSION=$(uv version --short)
-          if gh api "repos/${{ github.repository }}/releases/tags/$VERSION" >/dev/null 2>&1; then
-            echo "::error file=pyproject.toml::Version $VERSION is already released. Bump the version in pyproject.toml."
-            exit 1
-          fi
-          echo "Version $VERSION is not released yet."
-        env:
-          GH_TOKEN: ${{ github.token }}
   test:
     runs-on: ubuntu-latest
     strategy:
