@@ -37,7 +37,7 @@ jobs:
             exit 1
           fi
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$version" -f "sha=$GITHUB_SHA" >/dev/null
-          gh workflow run release.yaml --repo "$GITHUB_REPOSITORY" --ref "v$version"
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "v$version"
         env:
           GH_TOKEN: ${{ github.token }}
 
