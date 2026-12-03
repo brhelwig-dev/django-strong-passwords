@@ -6,6 +6,10 @@ on:
 # One release at a time; the run on the tag waits for the run on main to finish.
 concurrency: release
 
+# Read-only by default; jobs that need more ask for it.
+permissions:
+  contents: read
+
 jobs:
   # Lint and tests, on main before tagging and again on the tag before publishing.
   test:
