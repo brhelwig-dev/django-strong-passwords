@@ -38,7 +38,10 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit|${{ env.PY }}|${{ hashFiles('.pre-commit-config.yaml') }}
       - name: Run Pre-commit validations
+        # no-commit-to-branch guards local commits; on main in CI it always fails.
         run: uv run pre-commit run --all-files
+        env:
+          SKIP: no-commit-to-branch
       - name: Install Django ${{ matrix.django-version }}
         run: uv pip install Django~=${{ matrix.django-version }}
       - name: Test with pytest
