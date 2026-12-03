@@ -3,13 +3,21 @@ name: Release
 on:
   workflow_dispatch:
 
+# One release at a time; the run on the tag waits for the run on main to finish.
+concurrency: release
+
 jobs:
+  # Lint and tests, on main before tagging and again on the tag before publishing.
+  test:
+    uses: ./.github/workflows/test.yaml
+
   # Run from main: creates the calver tag on the commit and re-runs this workflow on it.
   # YY.DOY.MMMM in UTC: year, day of the year, minute of the day. Not zero-padded,
   # since PEP 440 drops leading zeros and the tag must equal the package version.
   # Nothing is committed: hatch-vcs reads the package version from the tag.
   tag:
     name: Tag the release
+    needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -33,6 +41,7 @@ jobs:
   # upload leaves a tag but no release. To retry, re-run this run.
   pypi-publish:
     name: Upload Release to PyPI
+    needs: test
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: release

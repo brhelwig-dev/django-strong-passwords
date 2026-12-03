@@ -1,6 +1,9 @@
 name: Test
 
-on: [push]
+on:
+  push:
+  # Also run by the Release workflow before tagging and before publishing.
+  workflow_call:
 
 permissions:
   contents: read
