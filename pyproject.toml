@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 authors = [
     { name = "Brandon Helwig", email = "django-strong-passwords@brandonhelwig.com" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "Django>=3.2",
 ]
@@ -21,7 +21,6 @@ classifiers = [
     "Environment :: Web Environment",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
