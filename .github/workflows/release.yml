@@ -41,17 +41,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # Run on the tag: publishes to PyPI, then creates the GitHub release, so a failed
-  # upload leaves a tag but no release. To retry, re-run this run.
-  pypi-publish:
-    name: Upload Release to PyPI
+  # The jobs below run on the tag: build, publish to PyPI, then create the GitHub
+  # release, so a failed upload leaves a tag but no release. To retry, re-run this run.
+  dist:
+    name: Build the package
     needs: test
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      contents: write
-      id-token: write
     steps:
       - uses: actions/checkout@v7
       - name: Set up uv
@@ -63,9 +59,37 @@ jobs:
         run: uv build
         env:
           SETUPTOOLS_SCM_PRETEND_VERSION: ${{ github.ref_name }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  pypi-publish:
+    name: Upload Release to PyPI
+    needs: dist
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: Create the GitHub release
+    needs: pypi-publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
       - name: Create Github Release
         run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
