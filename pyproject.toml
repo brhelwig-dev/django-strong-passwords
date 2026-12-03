@@ -1,10 +1,10 @@
 [build-system]
-requires = ["uv_build>=0.13.1,<0.14"]
-build-backend = "uv_build"
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
 
 [project]
 name = "django-strong-passwords"
-version = "0.1.7"
+dynamic = ["version"]
 description = "A Django reusable app that provides validators and a form field that checks the strength of a password"
 readme = "README.rst"
 license = "BSD-2-Clause"
@@ -32,9 +32,15 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/brhelwig/django-strong-passwords/"
 
-[tool.uv.build-backend]
-module-name = "passwords"
-module-root = ""
+# The version comes from the git tag (vYY.DOY.MMMM, created by the Release workflow).
+# Untagged commits get a dev version; builds without git metadata use
+# SETUPTOOLS_SCM_PRETEND_VERSION or the fallback.
+[tool.hatch.version]
+source = "vcs"
+fallback-version = "0.0.0"
+
+[tool.hatch.build.targets.wheel]
+packages = ["passwords"]
 
 [dependency-groups]
 dev = [

@@ -4,9 +4,36 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Run from main: creates the calver tag on the commit and re-runs this workflow on it.
+  # YY.DOY.MMMM in UTC: year, day of the year, minute of the day. Not zero-padded,
+  # since PEP 440 drops leading zeros and the tag must equal the package version.
+  # Nothing is committed: hatch-vcs reads the package version from the tag.
+  tag:
+    name: Tag the release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Tag the release and run this workflow on it
+        run: |-
+          set -- $(date -u '+%y %j %H %M')
+          version="$((10#$1)).$((10#$2)).$((10#$3 * 60 + 10#$4))"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" >/dev/null 2>&1; then
+            echo "::error::v$version already exists; run the release again next minute"
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$version" -f "sha=$GITHUB_SHA" >/dev/null
+          gh workflow run release.yaml --repo "$GITHUB_REPOSITORY" --ref "v$version"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Run on the tag: publishes to PyPI, then creates the GitHub release, so a failed
+  # upload leaves a tag but no release. To retry, re-run this run.
   pypi-publish:
     name: Upload Release to PyPI
-    if: github.ref == 'refs/heads/main'
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -18,15 +45,14 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.14"
-      - name: Install dependencies
-        run: uv sync --group dev
+      # The checkout has no tags, so hand hatch-vcs the version from the tag name.
       - name: Build package
         run: uv build
+        env:
+          SETUPTOOLS_SCM_PRETEND_VERSION: ${{ github.ref_name }}
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
       - name: Create Github Release
-        run: |-
-          export VERSION=$(uv version --short)
-          gh release create $VERSION --title $VERSION --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
