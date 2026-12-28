@@ -1,31 +1,28 @@
 version: 2
+
+multi-ecosystem-groups:
+  all:
+    schedule:
+      interval: "monthly"
+
 updates:
   - package-ecosystem: "uv"
     directory: "/"
-    schedule:
-      interval: "weekly"
+    multi-ecosystem-group: "all"
+    patterns: ["*"]
     cooldown:
       default-days: 14
-    groups:
-      uv:
-        patterns: ["*"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "weekly"
+    multi-ecosystem-group: "all"
+    patterns: ["*"]
     cooldown:
       default-days: 14
-    groups:
-      github-actions:
-        patterns: ["*"]
 
   - package-ecosystem: "pre-commit"
     directory: "/"
-    schedule:
-      interval: "weekly"
+    multi-ecosystem-group: "all"
+    patterns: ["*"]
     cooldown:
       default-days: 14
-    groups:
-      pre-commit:
-        patterns: ["*"]
