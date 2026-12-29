@@ -26,3 +26,9 @@ updates:
     patterns: ["*"]
     cooldown:
       default-days: 14
+  - package-ecosystem: "docker"
+    directory: "/.devcontainer"
+    multi-ecosystem-group: "all"
+    patterns: ["*"]
+    cooldown:
+      default-days: 14
