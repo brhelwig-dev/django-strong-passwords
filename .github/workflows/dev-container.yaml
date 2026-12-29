@@ -1,0 +1,17 @@
+name: Dev container
+
+on:
+  pull_request:
+    paths:
+      - .devcontainer/**
+      - .github/workflows/dev-container.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --pull -f .devcontainer/Containerfile .devcontainer
