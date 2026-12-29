@@ -1,6 +1,2 @@
-ARG BASE=ghcr.io/brhelwig-dev/dev-container:base
-FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+ARG BASE=ghcr.io/brhelwig-dev/dev-container:uv
 FROM ${BASE}
-USER root
-COPY --from=uv /uv /uvx /usr/local/bin/
-USER dev
