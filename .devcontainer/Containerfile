@@ -1,0 +1,5 @@
+ARG BASE=ghcr.io/brhelwig-dev/dev-container:base
+FROM ${BASE}
+USER root
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /usr/local/bin/
+USER dev

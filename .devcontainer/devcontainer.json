@@ -1,0 +1,17 @@
+{
+  "name": "django-strong-passwords",
+  "build": { "dockerfile": "Containerfile" },
+  "remoteUser": "dev",
+  "updateRemoteUserUID": false,
+  "runArgs": [
+    "--userns=keep-id:uid=1000,gid=1000",
+    "--cap-drop=all",
+    "--security-opt=no-new-privileges"
+  ],
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/django-strong-passwords,type=bind",
+  "workspaceFolder": "/workspaces/django-strong-passwords",
+  "mounts": [
+    "source=${localWorkspaceFolder}/.devcontainer,target=/workspaces/django-strong-passwords/.devcontainer,type=bind,readonly",
+    "source=${localWorkspaceFolder}/.git,target=/workspaces/django-strong-passwords/.git,type=bind,readonly"
+  ]
+}
